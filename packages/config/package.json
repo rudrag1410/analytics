@@ -1,0 +1,20 @@
+{
+  "name": "@habitloop/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint/base.js",
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/library.json": "./tsconfig/library.json",
+    "./tsconfig/nest.json": "./tsconfig/nest.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.75.0"
+  }
+}

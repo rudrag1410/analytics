@@ -1,0 +1,5 @@
+{
+  "extends": "@habitloop/config/tsconfig/nest.json",
+  "compilerOptions": { "outDir": "dist" },
+  "include": ["src", "test", "vitest.config.mts", "vitest.integration.config.mts"]
+}

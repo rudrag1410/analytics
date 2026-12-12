@@ -1,0 +1,29 @@
+{
+  "name": "habitloop",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration --concurrency=1",
+    "test:e2e": "NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-E2ETEST01 turbo run build --filter=@habitloop/web --filter=@habitloop/api && pnpm --filter @habitloop/web test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "infra:up": "docker compose -f infra/compose.yaml up -d --wait",
+    "infra:down": "docker compose -f infra/compose.yaml down",
+    "db:generate": "turbo run db:generate",
+    "db:migrate": "pnpm --filter @habitloop/db db:migrate",
+    "check:tracking-plan": "pnpm --filter @habitloop/analytics check:plan"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

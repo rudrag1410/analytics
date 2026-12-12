@@ -1,0 +1,150 @@
+// HabitLoop data model. Run `pnpm db:migrate` after changes.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum Frequency {
+  DAILY
+  WEEKLY
+}
+
+enum Goal {
+  HEALTH
+  PRODUCTIVITY
+  LEARNING
+  MINDFULNESS
+  OTHER
+}
+
+model User {
+  id               String        @id @default(uuid()) @db.Uuid
+  email            String        @unique
+  name             String?
+  /// scrypt hash (see apps/api auth/password.ts). Null for Google-only accounts.
+  passwordHash     String?
+  googleId         String?       @unique
+  /// IANA time zone; check-in dates and streaks are computed in it.
+  timezone         String        @default("UTC")
+  plan             Plan          @default(FREE)
+  /// Last plan change (upgrade or downgrade); there is no billing.
+  planChangedAt    DateTime?
+  analyticsConsent Boolean       @default(false)
+  /// Reminder emails (daily reminder at each habit's time, streak-at-risk nudge).
+  emailReminders   Boolean       @default(true)
+  gaClientId       String?
+  firstTouchUtm    Json?
+  lastTouchUtm     Json?
+  onboardedAt      DateTime?
+  /// Picked in onboarding step 1.
+  goal             Goal?
+  /// First check-in ever; makes `is_first_ever` and `user_activated` fire exactly once.
+  firstCheckinAt   DateTime?
+  activatedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  habits           Habit[]
+  sessions         Session[]
+  reminders        ReminderLog[]
+
+  @@map("users")
+}
+
+model Session {
+  /// sha256 of the opaque session token; the token itself is only in the cookie.
+  id         String   @id
+  userId     String   @db.Uuid
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Habit {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @db.Uuid
+  name          String
+  frequency     Frequency     @default(DAILY)
+  /// Local reminder time "HH:mm", null = no reminder.
+  reminderAt    String?
+  /// Best streak so far; milestone events fire only when it grows.
+  longestStreak Int           @default(0)
+  archivedAt    DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkins      Checkin[]
+  reminders     ReminderLog[]
+
+  @@index([userId, archivedAt])
+  @@map("habits")
+}
+
+model Checkin {
+  id        String   @id @default(uuid()) @db.Uuid
+  habitId   String   @db.Uuid
+  /// Local calendar date in the user's time zone.
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@map("checkins")
+}
+
+/// First-party analytics copy. snake_case columns for SQL analysis.
+model AnalyticsEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  eventId     String   @unique @map("event_id")
+  name        String
+  userId      String?  @map("user_id") @db.Uuid
+  anonymousId String?  @map("anonymous_id")
+  sessionId   String?  @map("session_id")
+  properties  Json
+  /// Rest of the envelope: platform, app_version, env, plan, ga_client_id, ga_session_id.
+  context     Json     @default("{}")
+  source      String
+  occurredAt  DateTime @map("occurred_at")
+  receivedAt  DateTime @default(now()) @map("received_at")
+
+  @@index([name, occurredAt])
+  @@index([userId, occurredAt])
+  @@map("analytics_events")
+}
+
+enum ReminderType {
+  DAILY
+  STREAK_AT_RISK
+}
+
+/// One row per reminder email sent: at most one of each type per habit per local day.
+model ReminderLog {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  habitId   String       @db.Uuid
+  type      ReminderType
+  /// Local calendar date (user's time zone) the reminder is for.
+  localDate DateTime     @db.Date
+  sentAt    DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit     Habit        @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, type, localDate])
+  @@index([userId])
+  @@map("reminder_logs")
+}

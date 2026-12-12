@@ -60,7 +60,8 @@ function PageViewTracker() {
 
   useEffect(() => {
     const a = getAnalytics();
-    if (!a) return;
+    // Internal admin pages are not product usage: keep our own visits out of the data.
+    if (!a || pathname.startsWith('/admin')) return;
     const utm = readUtmParams(search);
     a.captureUtm(utm);
     // Defer a tick so document.title reflects the new route's metadata.

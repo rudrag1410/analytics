@@ -16,12 +16,11 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Logo } from '@/components/Logo';
 import { PageHeader } from '@/components/PageHeader';
 import { PageLoader } from '@/components/PageLoader';
-import { api, ApiError } from '@/lib/api';
+import { api } from '@/lib/api';
 
 const time = new Intl.DateTimeFormat(undefined, {
   day: 'numeric',
@@ -82,9 +81,8 @@ function Filter({
   );
 }
 
-/** Stored analytics events, for admins (ADMIN_EMAILS); the API answers 403 to everyone else. */
+/** Stored analytics events. Public: the API leaves out user, visitor and session ids. */
 export function AdminEvents() {
-  const router = useRouter();
   const [name, setName] = useState('');
   const events = useQuery({
     queryKey: ['admin', 'events', name],
@@ -92,13 +90,8 @@ export function AdminEvents() {
     placeholderData: keepPreviousData,
     retry: false,
   });
-  const status = events.error instanceof ApiError ? events.error.status : null;
 
-  useEffect(() => {
-    if (status === 401) router.replace('/login?next=/admin');
-  }, [status, router]);
-
-  if (events.isPending || status === 401) return <PageLoader />;
+  if (events.isPending) return <PageLoader />;
 
   const totals = events.data?.totals ?? [];
   return (
@@ -106,9 +99,9 @@ export function AdminEvents() {
       <Box as="header" bg="bg" borderBottomWidth="1px" borderColor="border.muted">
         <Container maxW="6xl">
           <HStack h="14" justify="space-between">
-            <Logo href="/dashboard" />
+            <Logo />
             <Button asChild size="sm" variant="ghost">
-              <NextLink href="/dashboard">Back to app</NextLink>
+              <NextLink href="/">Open app</NextLink>
             </Button>
           </HStack>
         </Container>
@@ -116,9 +109,7 @@ export function AdminEvents() {
 
       <Container as="main" maxW="6xl" py={{ base: '6', md: '10' }}>
         {!events.data ? (
-          <Text color="fg.error">
-            {status === 403 ? 'This page is for admins only.' : 'Could not load events.'}
-          </Text>
+          <Text color="fg.error">Could not load events.</Text>
         ) : (
           <Stack gap="6">
             <PageHeader

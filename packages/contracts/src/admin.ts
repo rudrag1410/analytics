@@ -30,7 +30,7 @@ export interface AdminAnalyticsResponse {
   top_events: { name: string; count: number }[];
 }
 
-/** GET /v1/admin/events: the newest stored events. */
+/** GET /v1/admin/events (public): the newest stored events, without any ids of people. */
 export interface AdminEventsResponse {
   count: number;
   /** Stored events per name, all time, ignoring the name filter and limit. */
@@ -39,9 +39,6 @@ export interface AdminEventsResponse {
     event_id: string;
     name: string;
     source: string;
-    user_id: string | null;
-    anonymous_id: string | null;
-    session_id: string | null;
     properties: unknown;
     occurred_at: string;
     received_at: string;

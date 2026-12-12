@@ -25,14 +25,27 @@ describe('GET /v1/admin/analytics', () => {
 });
 
 describe('GET /v1/admin/events', () => {
-  it('is admin-only', async () => {
-    await t.client().get('/v1/admin/events').expect(401);
-    const { agent } = await signedInClient(t);
-    await agent.get('/v1/admin/events').expect(403);
+  it('is public and exposes no ids of people', async () => {
+    await signedInClient(t);
+    await t.prisma.analyticsEvent.create({
+      data: {
+        eventId: 'evt-public',
+        name: 'page_viewed',
+        properties: {},
+        source: 'client',
+        anonymousId: 'anon-1',
+        sessionId: 'session-1',
+        occurredAt: new Date(2026, 0, 1),
+      },
+    });
+    const { body } = await t.client().get('/v1/admin/events').expect(200);
+    for (const key of ['user_id', 'anonymous_id', 'session_id']) {
+      expect(body.events[0]).not.toHaveProperty(key);
+    }
   });
 
   it('returns the newest events, filtered and limited', async () => {
-    const { agent } = await signedInClient(t, { email: 'admin@example.com' });
+    const agent = t.client();
     await t.prisma.analyticsEvent.createMany({
       data: ['page_viewed', 'pricing_viewed', 'page_viewed'].map((name, i) => ({
         eventId: `evt-${i}`,

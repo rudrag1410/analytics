@@ -4,6 +4,11 @@ export const adminAnalyticsQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(365).default(30),
 });
 
+export const adminEventsQuerySchema = z.object({
+  name: z.string().min(1).max(64).optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(50),
+});
+
 /** GET /v1/admin/analytics: first-party reports from `analytics_events` (Phase 8). */
 export interface AdminAnalyticsResponse {
   days: number;

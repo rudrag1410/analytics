@@ -56,6 +56,29 @@ export class AdminService implements OnModuleDestroy {
     };
   }
 
+  /** The newest stored events, for checking what reached `analytics_events`. */
+  async events(name: string | undefined, limit: number) {
+    const rows = await this.prisma.db.analyticsEvent.findMany({
+      where: { name },
+      orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
+      take: limit,
+    });
+    return {
+      count: rows.length,
+      events: rows.map((row) => ({
+        event_id: row.eventId,
+        name: row.name,
+        source: row.source,
+        user_id: row.userId,
+        anonymous_id: row.anonymousId,
+        session_id: row.sessionId,
+        properties: row.properties,
+        occurred_at: row.occurredAt.toISOString(),
+        received_at: row.receivedAt.toISOString(),
+      })),
+    };
+  }
+
   private async pipeline(): Promise<AdminAnalyticsResponse['pipeline']> {
     if (!this.env.ANALYTICS_ENABLED) return null;
     this.queues ??= [...Object.values(FORWARD_QUEUES), DEAD_LETTER_QUEUE].map(

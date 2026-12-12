@@ -23,3 +23,29 @@ describe('GET /v1/admin/analytics', () => {
     expect(Array.isArray(body.retention)).toBe(true);
   });
 });
+
+describe('GET /v1/admin/events', () => {
+  it('is admin-only', async () => {
+    await t.client().get('/v1/admin/events').expect(401);
+    const { agent } = await signedInClient(t);
+    await agent.get('/v1/admin/events').expect(403);
+  });
+
+  it('returns the newest events, filtered and limited', async () => {
+    const { agent } = await signedInClient(t, { email: 'admin@example.com' });
+    await t.prisma.analyticsEvent.createMany({
+      data: ['page_viewed', 'pricing_viewed', 'page_viewed'].map((name, i) => ({
+        eventId: `evt-${i}`,
+        name,
+        properties: {},
+        source: 'client',
+        occurredAt: new Date(2026, 0, i + 1),
+        receivedAt: new Date(2026, 0, i + 1),
+      })),
+    });
+    const { body } = await agent.get('/v1/admin/events?name=page_viewed&limit=1').expect(200);
+    expect(body.count).toBe(1);
+    expect(body.events[0].event_id).toBe('evt-2');
+    await agent.get('/v1/admin/events?limit=1000').expect(400);
+  });
+});

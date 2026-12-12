@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { DEAD_LETTER_QUEUE, FORWARD_QUEUES } from '@habitloop/analytics';
-import type { AdminAnalyticsResponse } from '@habitloop/contracts';
+import type { AdminAnalyticsResponse, AdminEventsResponse } from '@habitloop/contracts';
 import { reports, type User } from '@habitloop/db';
 import { Queue } from 'bullmq';
 import { ApiException } from '../../common/api-exception';
@@ -57,7 +57,7 @@ export class AdminService implements OnModuleDestroy {
   }
 
   /** The newest stored events, for checking what reached `analytics_events`. */
-  async events(name: string | undefined, limit: number) {
+  async events(name: string | undefined, limit: number): Promise<AdminEventsResponse> {
     const rows = await this.prisma.db.analyticsEvent.findMany({
       where: { name },
       orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],

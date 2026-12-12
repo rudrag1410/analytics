@@ -29,3 +29,19 @@ export interface AdminAnalyticsResponse {
   pipeline: { queue: string; waiting: number; failed: number }[] | null;
   top_events: { name: string; count: number }[];
 }
+
+/** GET /v1/admin/events: the newest stored events. */
+export interface AdminEventsResponse {
+  count: number;
+  events: {
+    event_id: string;
+    name: string;
+    source: string;
+    user_id: string | null;
+    anonymous_id: string | null;
+    session_id: string | null;
+    properties: unknown;
+    occurred_at: string;
+    received_at: string;
+  }[];
+}

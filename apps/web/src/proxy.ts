@@ -20,5 +20,6 @@ export const config = {
     '/upgrade/:path*',
     '/settings/:path*',
     '/onboarding/:path*',
+    '/admin/:path*',
   ],
 };

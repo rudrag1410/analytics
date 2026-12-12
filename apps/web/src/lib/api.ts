@@ -1,7 +1,6 @@
 import {
   API_PREFIX,
   errorResponseSchema,
-  type AdminAnalyticsResponse,
   type AdminEventsResponse,
   type AuthProvidersResponse,
   type AuthResponse,
@@ -84,8 +83,6 @@ export const api = {
   login: (body: LoginRequest) => request<AuthResponse>('POST', '/auth/login', body),
   logout: () => request<void>('POST', '/auth/logout'),
 
-  adminAnalytics: (days: number) =>
-    request<AdminAnalyticsResponse>('GET', `/admin/analytics?days=${days}`),
   adminEvents: (name: string) =>
     request<AdminEventsResponse>('GET', `/admin/events?limit=100${name && `&name=${name}`}`),
 

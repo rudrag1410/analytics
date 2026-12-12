@@ -45,6 +45,10 @@ describe('GET /v1/admin/events', () => {
     });
     const { body } = await agent.get('/v1/admin/events?name=page_viewed&limit=1').expect(200);
     expect(body.count).toBe(1);
+    expect(body.totals).toEqual([
+      { name: 'page_viewed', count: 2 },
+      { name: 'pricing_viewed', count: 1 },
+    ]);
     expect(body.events[0].event_id).toBe('evt-2');
     await agent.get('/v1/admin/events?limit=1000').expect(400);
   });

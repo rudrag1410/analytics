@@ -58,13 +58,19 @@ export class AdminService implements OnModuleDestroy {
 
   /** The newest stored events, for checking what reached `analytics_events`. */
   async events(name: string | undefined, limit: number): Promise<AdminEventsResponse> {
-    const rows = await this.prisma.db.analyticsEvent.findMany({
-      where: { name },
-      orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
-      take: limit,
-    });
+    const [rows, groups] = await Promise.all([
+      this.prisma.db.analyticsEvent.findMany({
+        where: { name },
+        orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
+        take: limit,
+      }),
+      this.prisma.db.analyticsEvent.groupBy({ by: ['name'], _count: { _all: true } }),
+    ]);
     return {
       count: rows.length,
+      totals: groups
+        .map((g) => ({ name: g.name, count: g._count._all }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
       events: rows.map((row) => ({
         event_id: row.eventId,
         name: row.name,

@@ -33,6 +33,8 @@ export interface AdminAnalyticsResponse {
 /** GET /v1/admin/events: the newest stored events. */
 export interface AdminEventsResponse {
   count: number;
+  /** Stored events per name, all time, ignoring the name filter and limit. */
+  totals: { name: string; count: number }[];
   events: {
     event_id: string;
     name: string;

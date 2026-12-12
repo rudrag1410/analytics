@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { AdminDashboard } from '@/features/admin/AdminDashboard';
+import { AdminEvents } from '@/features/admin/AdminEvents';
 
 export const metadata: Metadata = { title: 'Events' };
 
 export default function AdminPage() {
-  return <AdminDashboard />;
+  return <AdminEvents />;
 }
